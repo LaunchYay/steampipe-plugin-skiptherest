@@ -2,7 +2,10 @@ module github.com/LaunchYay/steampipe-plugin-skiptherest
 
 go 1.26.0
 
-require github.com/turbot/steampipe-plugin-sdk/v6 v6.3.2
+require (
+	github.com/hashicorp/go-hclog v1.6.3
+	github.com/turbot/steampipe-plugin-sdk/v6 v6.3.2
+)
 
 require (
 	cel.dev/expr v0.26.0 // indirect
@@ -68,7 +71,6 @@ require (
 	github.com/hashicorp/aws-sdk-go-base/v2 v2.0.0-beta.76 // indirect
 	github.com/hashicorp/go-cleanhttp v0.5.2 // indirect
 	github.com/hashicorp/go-getter v1.8.10 // indirect
-	github.com/hashicorp/go-hclog v1.6.3 // indirect
 	github.com/hashicorp/go-plugin v1.8.0 // indirect
 	github.com/hashicorp/go-version v1.9.0 // indirect
 	github.com/hashicorp/hcl/v2 v2.25.0 // indirect

@@ -18,8 +18,8 @@ func Plugin(ctx context.Context) *plugin.Plugin {
 		RateLimiters: []*rate_limiter.Definition{
 			{
 				Name:           "skiptherest_api",
-				FillRate:       2,
-				BucketSize:     20,
+				FillRate:       1.8,
+				BucketSize:     10,
 				MaxConcurrency: 5,
 				Scope:          []string{"connection"},
 			},
@@ -32,11 +32,10 @@ func Plugin(ctx context.Context) *plugin.Plugin {
 			CappedDuration:       int64(30 * time.Second / time.Millisecond),
 		},
 		TableMap: map[string]*plugin.Table{
-			"skiptherest_change": tableChange(ctx),
-			"skiptherest_cost":   tableCost(ctx),
-			"skiptherest_kind":   tableKind(ctx),
-			"skiptherest_plan":   tablePlan(ctx),
-			"skiptherest_tool":   tableTool(ctx),
+			"skiptherest_cost": tableCost(ctx),
+			"skiptherest_kind": tableKind(ctx),
+			"skiptherest_plan": tablePlan(ctx),
+			"skiptherest_tool": tableTool(ctx),
 		},
 	}
 }

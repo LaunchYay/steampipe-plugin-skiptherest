@@ -95,25 +95,27 @@ where
   t.tool = 'clockify';
 ```
 
-### Tools that stopped
-Find the tools that are no longer sold.
+### What the plans of a tool leave out
+Read the limits before you choose.
 
 ```sql+postgres
 select
   name,
-  stopped_on
+  limits,
+  before_you_pay
 from
   skiptherest_tool
 where
-  stopped_on is not null;
+  tool = 'clockify';
 ```
 
 ```sql+sqlite
 select
   name,
-  stopped_on
+  limits,
+  before_you_pay
 from
   skiptherest_tool
 where
-  stopped_on is not null;
+  tool = 'clockify';
 ```

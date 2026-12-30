@@ -17,10 +17,15 @@ const (
 	version = "0.0.1"
 	// The largest answer of the API today is well under 1 MB.
 	maxAnswer = 8 << 20
+	// The API counts by the minute, so four waits are enough to reach the next one.
+	maxWaits = 4
 )
 
-// apiURL is a variable for the tests.
-var apiURL = "https://skiptherest.com/api"
+// apiURL and waitTime are variables for the tests.
+var (
+	apiURL   = "https://skiptherest.com/api"
+	waitTime = 20 * time.Second
+)
 
 var client = &http.Client{Timeout: 30 * time.Second}
 
@@ -34,8 +39,25 @@ func (e *apiError) Error() string {
 	return fmt.Sprintf("Skip The Rest answered %d: %s", e.Status, e.Message)
 }
 
-// get asks the API and reads its answer into out.
+// get asks the API and reads its answer into out. When the API has had enough questions for a minute it waits for the
+// next one here, because Steampipe can't retry a list that already has rows.
 func get(ctx context.Context, path string, query url.Values, out any) error {
+	for wait := 0; ; wait++ {
+		err := ask(ctx, path, query, out)
+		var answered *apiError
+		if wait == maxWaits || !errors.As(err, &answered) || answered.Status != http.StatusTooManyRequests {
+			return err
+		}
+		plugin.Logger(ctx).Warn("skiptherest.get", "waiting", waitTime, "path", path)
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(waitTime):
+		}
+	}
+}
+
+func ask(ctx context.Context, path string, query url.Values, out any) error {
 	address := apiURL + "/" + path
 	if len(query) > 0 {
 		address += "?" + query.Encode()

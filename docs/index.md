@@ -5,7 +5,7 @@ icon_url: "/images/plugins/launchyay/skiptherest.svg"
 brand_color: "#08090B"
 display_name: "Skip The Rest"
 short_name: "skiptherest"
-description: "Steampipe plugin to query what online software costs for a team, its plans and price changes from Skip The Rest."
+description: "Steampipe plugin to query what online software costs for a team and what its plans are, from Skip The Rest."
 og_description: "Query software prices from Skip The Rest with SQL! Open source CLI. No DB required."
 og_image: "/images/plugins/launchyay/skiptherest-social-graphic.png"
 engines: ["steampipe", "sqlite", "postgres", "export"]
@@ -17,7 +17,7 @@ engines: ["steampipe", "sqlite", "postgres", "export"]
 
 [Steampipe](https://steampipe.io) is an open-source zero-ETL engine to instantly query cloud APIs using SQL.
 
-For example, what do time trackers cost for eight people?
+For example, which time trackers cost eight people $50 a month at most?
 
 ```sql
 select
@@ -30,9 +30,10 @@ from
 where
   kind = 'hours'
   and people = 8
+  and currency = 'usd'
+  and per_month::numeric <= 50
 order by
-  per_month::numeric nulls last
-limit 5;
+  per_month::numeric;
 ```
 
 ## Documentation
@@ -70,6 +71,7 @@ connection "skiptherest" {
 - Prices are in the currency that the maker charges in. Nothing is converted, so look at `currency` before you compare or add amounts.
 - An amount is null when the maker doesn't print one. `price` and `calculation` say why.
 - Prices change. `source_last_seen`, and `seen` in `sources`, is the day a price was last seen on the maker's page.
+- With Steampipe 2.6.0 a `limit` is applied before an `order by` on a calculated value, such as `per_month::numeric`, so the cheapest rows can be missing. Leave out the `limit`, or select from the table in a `with ... as materialized (...)` first.
 
 ## Multiple Connections
 

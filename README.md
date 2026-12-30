@@ -1,6 +1,6 @@
 # Skip The Rest Plugin for Steampipe
 
-Use SQL to query what online software costs for a team, its plans and its price changes from [Skip The Rest](https://skiptherest.com).
+Use SQL to query what online software costs for a team and what its plans are, from [Skip The Rest](https://skiptherest.com).
 
 - Documentation: [Table definitions & examples](docs/tables)
 - Get involved: [Issues](https://github.com/LaunchYay/steampipe-plugin-skiptherest/issues)
@@ -22,9 +22,10 @@ from
 where
   kind = 'hours'
   and people = 8
+  and currency = 'usd'
+  and per_month::numeric <= 50
 order by
-  per_month::numeric nulls last
-limit 5;
+  per_month::numeric;
 ```
 
 ## Tables
@@ -35,7 +36,6 @@ limit 5;
 | [skiptherest_plan](docs/tables/skiptherest_plan.md) | plan of a tool, as its maker prints it |
 | [skiptherest_tool](docs/tables/skiptherest_tool.md) | tool, with a verdict, limits and alternatives |
 | [skiptherest_kind](docs/tables/skiptherest_kind.md) | kind of software |
-| [skiptherest_change](docs/tables/skiptherest_change.md) | change of a price, plan or limit |
 
 Every price keeps the page of its maker and the day it was last seen there. Amounts are in the currency of the maker and aren't converted.
 
