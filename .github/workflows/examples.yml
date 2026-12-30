@@ -1,0 +1,36 @@
+name: Examples
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  examples:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.26"
+      - name: Build as the Hub does
+        run: CGO_ENABLED=0 go build -mod=readonly -trimpath -o /dev/null .
+      - run: go vet ./...
+      - name: Install Steampipe
+        run: |
+          curl -fsSL https://steampipe.io/install/steampipe.sh -o install.sh
+          sudo sh install.sh
+          rm install.sh
+          steampipe --version
+      - name: Install the plugin
+        run: |
+          make
+          mkdir -p ~/.steampipe/config
+          cp config/skiptherest.spc ~/.steampipe/config/
+      - name: Run the examples
+        run: |
+          steampipe service start
+          python3 tests/examples.py
+          steampipe query "select name, plan, per_month, currency from skiptherest_cost where kind = 'hours' and people = 8 order by per_month::numeric nulls last limit 5"
+          steampipe query --output json "select tool from skiptherest_tool where tool = 'no-such-tool'"
+          steampipe query --output json "select tool, kind, name from skiptherest_tool limit 3"
+          steampipe query --timing --output line "select count(*), count(distinct tool), count(per_month) as with_price from skiptherest_cost where people = 6"
